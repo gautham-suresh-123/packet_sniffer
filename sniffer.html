@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Packet Sniffer — Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#060c14; --s1:#0d1520; --s2:#141f2e; --border:#1a3050;
+  --accent:#00ffaa; --blue:#22d3ee; --red:#f87171; --warn:#fbbf24;
+  --text:#e2eaf4; --muted:#607080;
+  --mono:'Share Tech Mono',monospace; --sans:'Rajdhani',sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:var(--bg); color:var(--text); font-family:var(--sans);
+  background-image: radial-gradient(ellipse at 25% 0%, rgba(0,255,170,.05) 0%, transparent 55%),
+                    radial-gradient(ellipse at 75% 100%, rgba(34,211,238,.04) 0%, transparent 55%);
+}
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* Header */
+header {
+  background:linear-gradient(180deg,#0a1828 0%,var(--bg) 100%);
+  border-bottom:1px solid var(--border); padding:1.5rem 2rem;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;
+}
+.brand { display:flex; align-items:center; gap:.9rem; }
+.icon {
+  width:50px; height:50px; background:rgba(0,255,170,.08);
+  border:1px solid var(--accent); border-radius:12px;
+  display:flex; align-items:center; justify-content:center; font-size:1.5rem;
+  box-shadow:0 0 22px rgba(0,255,170,.2);
+}
+h1 { font-size:1.5rem; color:var(--accent); letter-spacing:.08em; font-weight:700; }
+h1 small { display:block; font-size:.72rem; color:var(--muted); font-weight:400; margin-top:.1rem; }
+.meta { font-family:var(--mono); font-size:.72rem; color:var(--muted); text-align:right; line-height:2; }
+.meta b { color:var(--blue); }
+
+main { max-width:1280px; margin:0 auto; padding:2rem; }
+
+h2 {
+  font-size:.9rem; text-transform:uppercase; letter-spacing:.14em;
+  color:var(--blue); margin-bottom:1.1rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+h2::before { content:''; flex:0 0 3px; height:1em; background:var(--blue); border-radius:2px; }
+section { margin-bottom:2.5rem; }
+
+/* Stat Cards */
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.9rem; }
+.card {
+  background:var(--s1); border:1px solid var(--border); border-radius:11px;
+  padding:1.1rem 1.3rem; position:relative; overflow:hidden;
+  transition:border-color .25s, transform .2s;
+}
+.card:hover { border-color:var(--accent); transform:translateY(-2px); }
+.card::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--c, var(--accent));
+}
+.card-lbl { font-size:.64rem; text-transform:uppercase; letter-spacing:.15em; color:var(--muted); margin-bottom:.4rem; }
+.card-val { font-family:var(--mono); font-size:2rem; font-weight:700; color:var(--c, var(--accent)); line-height:1; }
+.card-sub { font-size:.68rem; color:var(--muted); margin-top:.25rem; }
+
+/* Protocol Bar */
+.proto-bars { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:1rem;
+  background:var(--s1); border:1px solid var(--border); border-radius:11px; padding:1.4rem; }
+.pb-item { text-align:center; }
+.pb-label { font-size:.68rem; text-transform:uppercase; letter-spacing:.1em; margin-bottom:.6rem; }
+.pb-track { height:70px; background:var(--s2); border-radius:5px;
+  display:flex; align-items:flex-end; overflow:hidden; border:1px solid var(--border); }
+.pb-fill { width:100%; border-radius:4px; min-height:3px; transition:height .8s cubic-bezier(.4,0,.2,1); }
+.pb-count { font-family:var(--mono); font-size:1.3rem; font-weight:700; margin-top:.4rem; }
+
+/* Tables */
+.tbl-wrap { background:var(--s1); border:1px solid var(--border); border-radius:11px; overflow:auto; }
+.tbl-top { background:var(--s2); padding:.7rem 1.1rem; font-size:.68rem;
+  text-transform:uppercase; letter-spacing:.1em; color:var(--muted);
+  border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
+table { width:100%; border-collapse:collapse; font-size:.78rem; }
+th { background:var(--s2); padding:.65rem 1rem; text-align:left;
+  font-size:.65rem; text-transform:uppercase; letter-spacing:.09em;
+  color:var(--muted); border-bottom:1px solid var(--border); white-space:nowrap; }
+td { padding:.6rem 1rem; border-bottom:1px solid #0b1220;
+  font-family:var(--mono); font-size:.76rem; white-space:nowrap; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(0,255,170,.03); }
+
+/* Badges */
+.badge { display:inline-block; padding:.18rem .5rem; border-radius:4px;
+  font-size:.66rem; font-weight:600; letter-spacing:.05em; }
+.b-tcp  { color:#22d3ee; background:rgba(34,211,238,.1);  border:1px solid rgba(34,211,238,.25); }
+.b-udp  { color:#4ade80; background:rgba(74,222,128,.1);  border:1px solid rgba(74,222,128,.25); }
+.b-icmp { color:#facc15; background:rgba(250,204,21,.1);  border:1px solid rgba(250,204,21,.25); }
+.b-dns  { color:#c084fc; background:rgba(192,132,252,.1); border:1px solid rgba(192,132,252,.25); }
+.b-http { color:#fb923c; background:rgba(251,146,60,.1);  border:1px solid rgba(251,146,60,.25); }
+.b-other{ color:var(--muted); background:rgba(96,112,128,.1); border:1px solid rgba(96,112,128,.2); }
+.b-alert{ color:var(--red); background:rgba(248,113,113,.12); border:1px solid rgba(248,113,113,.3); }
+
+/* Info box */
+.infobox {
+  background:var(--s1); border:1px solid var(--border);
+  border-left:3px solid var(--warn); border-radius:0 10px 10px 0;
+  padding:1rem 1.3rem; margin-bottom:2rem; font-size:.85rem; line-height:1.7;
+}
+.infobox h3 { color:var(--warn); font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; margin-bottom:.35rem; }
+.infobox ul { padding-left:1.1rem; color:var(--muted); }
+.infobox li { margin-bottom:.2rem; }
+.infobox b { color:var(--text); }
+
+/* Filter bar */
+.filter-bar { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
+.fbtn {
+  padding:.3rem .8rem; border-radius:5px; font-family:var(--mono); font-size:.72rem;
+  cursor:pointer; border:1px solid var(--border); background:var(--s2);
+  color:var(--muted); transition:all .2s; letter-spacing:.05em;
+}
+.fbtn:hover, .fbtn.active { border-color:var(--accent); color:var(--accent); background:rgba(0,255,170,.08); }
+
+.empty { text-align:center; padding:2.5rem; color:var(--muted); font-family:var(--mono); font-size:.82rem; }
+footer { text-align:center; padding:1.8rem; color:var(--muted);
+  font-family:var(--mono); font-size:.7rem; border-top:1px solid var(--border); margin-top:1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="icon">📡</div>
+    <h1>Packet Sniffer <small>Network and Wireless Security — Capture Report</small></h1>
+  </div>
+  <div class="meta" id="meta">Loading...</div>
+</header>
+
+<main>
+
+  <!-- Info Box -->
+  <div class="infobox">
+    <h3>📖 What is Packet Sniffing?</h3>
+    <ul>
+      <li>Captures live network packets and decodes <b>Ethernet, IP, TCP, UDP, ICMP, DNS, HTTP</b> layers.</li>
+      <li>Used for <b>network monitoring</b>, <b>protocol analysis</b> and <b>intrusion detection</b>.</li>
+      <li>Detects threats: <b>Port Scans</b>, <b>SYN Floods</b>, <b>Suspicious Ports</b>.</li>
+    </ul>
+  </div>
+
+  <!-- Stats -->
+  <section>
+    <h2>Session Statistics</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- Protocol Distribution -->
+  <section>
+    <h2>Protocol Distribution</h2>
+    <div class="proto-bars" id="proto-bars"></div>
+  </section>
+
+  <!-- Alerts -->
+  <section>
+    <h2>Security Alerts</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Alert Type</th><th>Source IP</th><th>Details</th></tr></thead>
+        <tbody id="alert-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Packet Table -->
+  <section>
+    <h2>Captured Packets</h2>
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="tbl-wrap">
+      <div class="tbl-top">
+        <span>Packet Log</span>
+        <span id="pkt-count"></span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Time</th><th>Protocol</th><th>Source IP</th>
+          <th>Destination IP</th><th>Src Port</th><th>Dst Port</th><th>Flags</th><th>Len</th><th>Info</th></tr>
+        </thead>
+        <tbody id="pkt-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+<footer>Network Packet Sniffer &nbsp;|&nbsp; Network and Wireless Security &nbsp;|&nbsp; Python + Scapy</footer>
+
+<script>
+const D = __DATA__;
+
+// ── Meta ─────────────────────────────────────────────────
+document.getElementById("meta").innerHTML =
+  `<b>Interface:</b> ${D.interface}<br>
+   <b>Started:</b> ${D.time}<br>
+   <b>Duration:</b> ${D.elapsed}s<br>
+   <b>Total Packets:</b> ${D.stats.total}`;
+
+// ── Stat Cards ────────────────────────────────────────────
+const cardDefs = [
+  { lbl:"Total Packets", val:D.stats.total,  sub:"captured",         c:"#22d3ee" },
+  { lbl:"TCP",           val:D.stats.tcp,    sub:"connection-based",  c:"#22d3ee" },
+  { lbl:"UDP",           val:D.stats.udp,    sub:"connectionless",    c:"#4ade80" },
+  { lbl:"ICMP",          val:D.stats.icmp,   sub:"ping / traceroute", c:"#facc15" },
+  { lbl:"DNS",           val:D.stats.dns,    sub:"domain queries",    c:"#c084fc" },
+  { lbl:"HTTP",          val:D.stats.http,   sub:"web traffic",       c:"#fb923c" },
+  { lbl:"Alerts",        val:D.alerts.length,sub:"threats detected",  c:"#f87171" },
+  { lbl:"Duration",      val:D.elapsed+"s",  sub:"capture time",      c:"#818cf8" },
+];
+document.getElementById("cards").innerHTML = cardDefs.map(c =>
+  `<div class="card" style="--c:${c.c}">
+    <div class="card-lbl">${c.lbl}</div>
+    <div class="card-val">${c.val}</div>
+    <div class="card-sub">${c.sub}</div>
+  </div>`).join("");
+
+// ── Protocol Bars ─────────────────────────────────────────
+const protoDefs = [
+  { lbl:"TCP",   key:"tcp",   color:"#22d3ee" },
+  { lbl:"UDP",   key:"udp",   color:"#4ade80" },
+  { lbl:"ICMP",  key:"icmp",  color:"#facc15" },
+  { lbl:"DNS",   key:"dns",   color:"#c084fc" },
+  { lbl:"HTTP",  key:"http",  color:"#fb923c" },
+  { lbl:"Other", key:"other", color:"#607080" },
+];
+const maxVal = Math.max(...protoDefs.map(d => D.stats[d.key]), 1);
+document.getElementById("proto-bars").innerHTML = protoDefs.map(d => {
+  const pct = Math.round((D.stats[d.key] / maxVal) * 100);
+  return `<div class="pb-item">
+    <div class="pb-label" style="color:${d.color}">${d.lbl}</div>
+    <div class="pb-track">
+      <div class="pb-fill" style="height:${pct}%;background:${d.color};opacity:.75"></div>
+    </div>
+    <div class="pb-count" style="color:${d.color}">${D.stats[d.key]}</div>
+  </div>`;
+}).join("");
+
+// ── Alerts ────────────────────────────────────────────────
+const alertTbody = document.getElementById("alert-tbody");
+alertTbody.innerHTML = D.alerts.length === 0
+  ? `<tr><td colspan="4" class="empty">✅ No suspicious activity detected.</td></tr>`
+  : D.alerts.map(a => `<tr>
+      <td>${a.time}</td>
+      <td><span class="badge b-alert">${a.type}</span></td>
+      <td>${a.src}</td>
+      <td style="color:#94a3b8">${a.detail}</td>
+    </tr>`).join("");
+
+// ── Protocol badge class ──────────────────────────────────
+const badgeClass = {TCP:"b-tcp",UDP:"b-udp",ICMP:"b-icmp",DNS:"b-dns",HTTP:"b-http",OTHER:"b-other"};
+
+// ── Filter Buttons ────────────────────────────────────────
+const protos = ["ALL", ...new Set(D.packets.map(p => p.proto))];
+let activeFilter = "ALL";
+const filterBar = document.getElementById("filter-bar");
+filterBar.innerHTML = protos.map(p =>
+  `<button class="fbtn ${p==='ALL'?'active':''}" onclick="filterPackets('${p}')">${p}</button>`
+).join("");
+
+function filterPackets(proto) {
+  activeFilter = proto;
+  document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+  event.target.classList.add("active");
+  renderPackets();
+}
+
+function renderPackets() {
+  const filtered = activeFilter === "ALL"
+    ? D.packets
+    : D.packets.filter(p => p.proto === activeFilter);
+
+  document.getElementById("pkt-count").textContent = `${filtered.length} packet(s)`;
+
+  document.getElementById("pkt-tbody").innerHTML = filtered.length === 0
+    ? `<tr><td colspan="10" class="empty">No packets for this filter.</td></tr>`
+    : filtered.map((p, i) => `<tr>
+        <td>${i+1}</td>
+        <td>${p.time}</td>
+        <td><span class="badge ${badgeClass[p.proto]||'b-other'}">${p.proto}</span></td>
+        <td>${p.src_ip}</td>
+        <td>${p.dst_ip}</td>
+        <td>${p.src_port}</td>
+        <td>${p.dst_port}</td>
+        <td style="color:#facc15">${p.flags||'—'}</td>
+        <td>${p.length}</td>
+        <td style="color:#94a3b8;max-width:200px;overflow:hidden;text-overflow:ellipsis">${p.info||'—'}</td>
+      </tr>`).join("");
+}
+renderPackets();
+</script>
+</body>
+</html>
